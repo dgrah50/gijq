@@ -248,11 +248,17 @@ func parseSimplePath(path string) ([]pathToken, bool) {
 	if !strings.HasPrefix(path, ".") {
 		return nil, false
 	}
+	if strings.HasPrefix(path, "..") {
+		return nil, false
+	}
 
 	var tokens []pathToken
 	for i := 1; i < len(path); {
 		switch path[i] {
 		case '.':
+			if i+1 == len(path) || path[i+1] == '.' {
+				return nil, false
+			}
 			i++
 		case '[':
 			i++
@@ -278,6 +284,9 @@ func parseSimplePath(path string) ([]pathToken, bool) {
 			tokens = append(tokens, pathToken{kind: pathTokenIndex, index: index})
 			i++
 		default:
+			if path[i] >= '0' && path[i] <= '9' {
+				return nil, false
+			}
 			start := i
 			for i < len(path) && isSimpleIdentifierChar(path[i]) {
 				i++
